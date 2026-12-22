@@ -464,7 +464,14 @@ const KEY = "saleday1";
 const edited = { letter: false, thanks: false };
 let photo = null; // {src,w,h}
 const v = id => $(id).value.trim();
-const dot = s => !s ? "" : /[.!?]$/.test(s) ? s : s + ".";
+const up = s => s.charAt(0).toUpperCase() + s.slice(1);
+const dot = s => !s ? "" : up(/[.!?]$/.test(s) ? s : s + ".");
+// Turns "pick up a number at the office" or "at the office" into a full sentence.
+const signUp = s => {
+  if (/^(just |please )?(pick|sign|call|register|get|go|stop|fill|visit|check|see|contact|come|ask|email|text|apply|complete|bring|show|enroll|download|use|talk|message)\b(?!-)/i.test(s)) return dot("New buyers can " + s.replace(/^please /i, "").replace(/^./, c => c.toLowerCase()));
+  if (/^(at|online|in|on|through|with|by|from)\b/i.test(s)) return dot("New buyers can sign up " + s.replace(/^./, c => c.toLowerCase()));
+  return dot(s);
+};
 const ord = n => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th","st","nd","rd"][n % 10] || "th");
 const join = a => a.filter(Boolean).join(" ");
 const thing = () => join([v("breed"), v("animal")]);
@@ -480,7 +487,7 @@ function draftLetter() {
   const p2 = join([
     v("aname") ? `This year I'm raising ${v("aname")}, ${an(thing())}.` : `This year I'm raising ${an(thing())}.`,
     dot(v("care")), dot(v("learned")), v("weight") && `${call} should weigh about ${v("weight")} on sale day.`]);
-  const p3 = join([`I'd love for you to come to the auction${v("fair") ? ` at ${v("fair")}` : ""}.`, dot(v("bid")), dot(v("money"))]);
+  const p3 = join([`I'd love for you to come to the auction${v("fair") ? ` at ${v("fair")}` : ""}.`, signUp(v("bid")), dot(v("money"))]);
   return ["Dear [buyer],", p1, p2, p3, "Thank you for reading my letter. I hope to see you at the sale!"].join("\n\n");
 }
 function draftThanks() {
